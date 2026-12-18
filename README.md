@@ -14,4 +14,6 @@ Independent packaging, verification and distribution of externally built OSS int
 make check   # offline scaffold sanity check; not publisher functionality
 ```
 
-The example manifest, schema, policy and configuration are provisional implementation inputs. The example is synthetic and deliberately ineligible for publication. No credentials, real release, or upstream changes are included. The publisher's own license must be deliberately selected before public distribution.
+The example manifest, schema, policy and configuration are provisional implementation inputs. The example is synthetic and deliberately ineligible for publication. No credentials, real release, or upstream changes are included.
+
+Licensed under the Apache License 2.0 (see [LICENSE](LICENSE)). The license covers this publisher only: it grants no rights to any upstream project's code, marks or unmerged contributions, which are assessed separately per integration under the rights gate.
