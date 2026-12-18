@@ -1,0 +1,1 @@
+Implement tests from docs/ACCEPTANCE.md. Use synthetic fixtures for offline tests; real upstream RCO/CI artifacts only when verified and available. Live tests must be opt-in and target sandbox infrastructure.
