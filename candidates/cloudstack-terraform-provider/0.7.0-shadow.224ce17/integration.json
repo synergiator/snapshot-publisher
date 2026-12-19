@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "upstream": {
+    "repository": "https://github.com/apache/cloudstack-terraform-provider",
+    "base_commit": "bcd7ac390724be2bf7e5d7defb5d52145e06c019",
+    "license": "Apache-2.0"
+  },
+  "integration": {
+    "commit": "224ce171e49d2d47352b366ed65294c6dd4eb83b",
+    "pull_requests": [
+      {
+        "number": 218,
+        "head_commit": "b0329f0b236a9ed5b8feb89ac1a337c618c2879a"
+      },
+      {
+        "number": 364,
+        "head_commit": "311682df70e9a5f450809bf993e2d67a76caaf81"
+      },
+      {
+        "number": 367,
+        "head_commit": "af6195d25b95b45f6d865a7a7d01a00d38784f98"
+      },
+      {
+        "number": 369,
+        "head_commit": "977ef6a4995bfc26370625a9b54e5fe8db7cca10"
+      },
+      {
+        "number": 371,
+        "head_commit": "07d445ae12b758b1e6a3336cd0a64668ca80e06b"
+      },
+      {
+        "number": 372,
+        "head_commit": "13a03ab590920dac3a7bee0fccb418f23d7a3329"
+      },
+      {
+        "number": 323,
+        "head_commit": "914e3eaa639c5841fdfc3257d5d1793bc9ba8126"
+      },
+      {
+        "number": 375,
+        "head_commit": "21c0cb93b198ac1167eba77c1412a04a8fd69cf9"
+      }
+    ]
+  },
+  "source": {
+    "path": "sources/terraform-provider-cloudstack_0.7.0-SNAPSHOT-224ce17_SOURCE.tar.gz",
+    "sha256": "78ba8be3cc65391ed68798ddb452532e523b4a00de6ced0c99ce3b584addcf6d",
+    "size_bytes": 293795
+  },
+  "artifacts": [
+    {
+      "path": "terraform-provider-cloudstack_0.7.0-SNAPSHOT-224ce17_linux_amd64.zip",
+      "sha256": "e0d0a6a9f59bb4d7efaebc1cb9eb37dab9d0f8de38a0e28344fcfa5f44ecb2ef",
+      "size_bytes": 10030820,
+      "platform": "linux_amd64"
+    },
+    {
+      "path": "terraform-provider-cloudstack_0.7.0-SNAPSHOT-224ce17_linux_arm64.zip",
+      "sha256": "5e31d884f2d2569fce383979101ab418f90054b9c91f47c6b371f0db010f6010",
+      "size_bytes": 9039216,
+      "platform": "linux_arm64"
+    },
+    {
+      "path": "terraform-provider-cloudstack_0.7.0-SNAPSHOT-224ce17_darwin_arm64.zip",
+      "sha256": "957b6151c48f7fb9ff5c3b20bb8a9a93f9794475dc9e030bc03b562ccd01facf",
+      "size_bytes": 9564344,
+      "platform": "darwin_arm64"
+    }
+  ],
+  "build": {
+    "environment": "linux_arm64 (aarch64) host; Go 1.23.0; goreleaser snapshot mode (--skip=publish,validate,sign); CGO_ENABLED=0; git 2.43.0",
+    "config_digest": "53ed7011b285532e88a6170396198c45d4b19f74a1c9e457d5106e28c10b5f10",
+    "dependency_evidence": {
+      "path": "go.sum",
+      "sha256": "07d42b6ce395f5ca16f85749e3c066bc47a85d3419b0af853d43b549263d4397",
+      "size_bytes": 21602
+    },
+    "provenance": null
+  },
+  "validation": {
+    "build": {
+      "status": "passed",
+      "evidence": null,
+      "notes": "gofmt clean, go vet exit 0, go build exit 0. Only 3 of 15 goreleaser targets were retained; the other 12 archives were built and hashed but not preserved (see limitations)."
+    },
+    "unit_tests": {
+      "status": "passed",
+      "evidence": null,
+      "notes": "go test ./... ok cloudstack 0.082s on amd64 real hardware; 0.035s on linux_arm64. Stub/unit tests under TF_ACC=1 passed, including TestProjectScopedDataSourcesSendProjectid and TestAccCloudStackInstanceRenamedAndResizedCheckRejectsUnscaled."
+    },
+    "integration_tests": {
+      "status": "passed",
+      "evidence": null,
+      "notes": "Acceptance against CloudStack simulator 4.22.0.0, OpenTofu 1.13.10, amd64 real hardware: TestAccIPAddressDataSource_project, TestAccSshKeyPairDataSource_project, TestAccVolumeDataSource_project, TestAccCloudStackInstance_scale (33.21s), TestAccCloudStackCluster_import, TestAccCloudStackPod_import all PASS. arm64 compiled but acceptance is not possible: the simulator image is amd64-only and SIGSEGVs under emulation."
+    },
+    "acceptance_tests": {
+      "status": "passed",
+      "evidence": null,
+      "notes": "Packed filesystem mirror verified locally on OpenTofu 1.13.11 linux_arm64: the linux_arm64 archive, renamed to SemVer 0.7.0-shadow.224ce17, resolves and initializes with a recorded h1 lock hash. No CloudStack backend acceptance was run from the published candidate; the results above come from the RC worktree, not from a consumer install."
+    }
+  },
+  "rights": {
+    "status": "unverified",
+    "evidence": null
+  },
+  "limitations": [
+    "Unsigned. No GPG secret key is available in the build environment, and goreleaser's sign step requires GPG_FINGERPRINT. Nothing here may be published under policies/default.json until a trusted signature exists.",
+    "Redistribution rights are unverified. Six of the eight PRs are authored by synergiator; #218 (sidshas03) and #323 (sureshanaparti) are third-party unmerged contributions whose redistribution rights are not established.",
+    "No NOTICE file exists at the integrated revision. Apache-2.0 LICENSE is present at the repository root and inside each archive.",
+    "The provider binary carries no embedded version or commit identity: main.go declares no version symbol, so goreleaser's -X main.version/-X main.commit write nothing and go version -m reports module (devel). Identity resides only in the archive filename and in this manifest.",
+    "12 of the 15 goreleaser targets (darwin_amd64, freebsd_386/amd64/arm/arm64, linux_386/arm, openbsd_386/amd64, windows_386/amd64/arm) were built and hashed into SHA256SUMS-all-15-targets.txt but the archives were not preserved. They must not be described as available.",
+    "Artifact binaries are not distributed with this candidate. The three archives listed above are recorded by hash so a consumer can verify their own build against them; obtain or rebuild the archives yourself. This is a Tier 1 evidence candidate.",
+    "arm64 is compile-verified only. Acceptance requires amd64: the apache/cloudstack-simulator:4.22.0.0 image is a single-arch amd64 manifest and crash-looped under qemu user-mode emulation with 13 SIGSEGVs.",
+    "The candidate renames the archive to SemVer 0.7.0-shadow.224ce17 for mirror use. The bytes are unchanged (verified by sha256), but the original filename uses 0.7.0-SNAPSHOT-224ce17, which Terraform and OpenTofu refuse to parse as a version because uppercase prerelease identifiers are not valid SemVer.",
+    "Independent and unofficial. This is not an Apache Software Foundation release, release candidate, or endorsement, and it carries no upstream release authority.",
+    "The integrated tree repairs one defect not present in any PR head: PR #323's current head 914e3ea splits a quoted string across a line break in cloudstack/resource_cloudstack_instance_test.go, which makes the acceptance test fail at parse time. The repair commit 224ce17 restores the single-line literal."
+  ]
+}

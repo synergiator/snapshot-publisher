@@ -1,29 +1,56 @@
 # Prerequisite investigation (M0)
 
-For each row, record exact source URL and pinned revision/tool version, date, finding, evidence path, status (verified / blocked / not applicable), and remediation. All are initially OPEN. A plausible README claim is not sufficient for publication eligibility.
+For each row, record the exact source URL and pinned revision/tool version, date,
+finding, evidence path, and status. A plausible README claim is not sufficient for
+publication eligibility.
 
-| Area | Verify | Status |
+Status values: **verified** (checked against the actual artifact or source),
+**blocked** (checked and found unavailable or unsettled), **open** (not yet
+checked), **n/a** (does not apply to this candidate).
+
+Investigation date: 2026-12-19. Reference candidate:
+`candidates/cloudstack-terraform-provider/0.7.0-shadow.224ce17/`.
+
+| Area | Finding | Status |
 |---|---|---|
-| Upstream | Actual source repo, release repo, release governance, official artifact naming/version rules | OPEN |
-| Rights | License at integrated revision, LICENSE/NOTICE, third-party notices, modified-file notices, licensing of every incorporated unmerged contribution, trademark naming | OPEN |
-| Source | Base SHA, included PR head SHAs and order, integration commit/tree ID, complete source archive | OPEN |
-| Artifact | Exact binaries/platforms, hashes, source-to-binary evidence, build configuration/toolchain/dependencies | OPEN |
-| Validation | Test commands, results, logs, skipped/failed tests, limitations and required suites | OPEN |
-| RCO | Inspect real existing outputs and ownership; map fields and list gaps; no changes to RCO | OPEN |
-| Distribution | Explicit publisher-owned destination, permissions, prerelease and immutability behavior, quotas, retention/cost | OPEN |
-| Trust | Signing backend, expected signer identity, verification trust roots, attestation availability and provenance limitations | OPEN |
-| CloudStack | Inspect go.mod, GoReleaser config, CI, binary naming/platforms, official provider address and version rules | OPEN |
-| IaC clients | Terraform/OpenTofu versions, hostnames, packed mirror structure, exact prerelease pin, lock hashes, schema/state compatibility | OPEN |
-| Acceptance | Dedicated non-production backend, credentials isolation, test scope and cleanup; availability | OPEN |
-| Hosting | Optional P1 HTTPS static hosting, access controls, index atomicity and rollback/withdrawal | OPEN |
+| Upstream | Source repo `github.com/apache/cloudstack-terraform-provider`. Separate release repo exists and is governed by ASF GPG/SVN (`performrelease.sh`), so the publisher never targets it. Base under test: `bcd7ac3`. | verified |
+| Rights | Apache-2.0. `LICENSE` present at the repository root (11359 bytes) and inside every archive. **No `NOTICE` file exists at the integrated revision.** Of the 8 integrated PRs, 6 are authored by `synergiator`; `#218` (`sidshas03`) and `#323` (`sureshanaparti`) are third-party unmerged contributions. | blocked |
+| Source | Base `bcd7ac3`, integration `224ce17` (tree `3a469fd1`), 8 PR heads recorded individually in the manifest. Source archive `sources/…SOURCE.tar.gz`, sha256 `78ba8be3…`, reproduced byte-identically twice via `git archive`. | verified |
+| Artifact | 3 archives retained (`linux_amd64`, `linux_arm64`, `darwin_arm64`), all `sha256sum -c` clean. 12 further targets were built and hashed but **not preserved**. Binary is static, `CGO_ENABLED=0`, stripped. | verified |
+| Artifact identity | `main.go` declares no `version`/`commit` symbol, so goreleaser's `-X main.version`/`-X main.commit` write nothing and `go version -m` reports module `(devel)`. **The binary carries no version identity**; only the filename and the manifest do. | blocked |
+| Validation | gofmt clean, vet/build exit 0, `go test ./...` ok, and 6 acceptance tests PASS on amd64 with simulator 4.22.0.0. See the candidate README for the exact list and timings. | verified |
+| Validation limits | arm64 acceptance is impossible here: `apache/cloudstack-simulator:4.22.0.0` is a single-arch amd64 manifest and crash-looped under qemu with 13 SIGSEGVs. Upstream CI is amd64-only. arm64 is compile-verified only. | blocked |
+| RCO | RCO at `synergiator/rco` is a scaffold: the CLI exposes help/version only, target interface unimplemented, no optimizer output format exists yet. The manifest here was therefore produced by the documented manual/incremental workflow, not imported from RCO. RCO remains unmodified. | blocked |
+| Distribution | No GPG secret key exists in the build environment; goreleaser fails at `sign failed: … no entry for key "GPG_FINGERPRINT"`. Tier 1 (evidence) is publishable; Tier 2 (binaries) is not. | blocked |
+| Trust | No signature and no attestation. `go version -m` yields a dependency list, which is a build observation rather than producer provenance. | blocked |
+| CloudStack | `go.mod` declares `go 1.23.0`; `cloudstack-go v2.19.1` is the resolved SDK. GoReleaser builds 5 OS × 3 arch. Provider address in `main.go` is `registry.terraform.io/cloudstack/cloudstack`. | verified |
+| IaC clients | OpenTofu 1.13.11 verified end to end against a packed filesystem mirror: the archive renamed to SemVer `0.7.0-shadow.224ce17` resolves and yields a stable `h1:` lock hash. Terraform CLI was not available on this host and was not tested. | verified |
+| SemVer naming | Terraform/OpenTofu reject uppercase prerelease identifiers. Measured: `0.7.0-shadow.224ce17`, `0.7.0-snapshot`, `0.7.0-rc.1`, `0.7.0-alpha.1` resolve; `0.7.0-SNAPSHOT-224ce17`, `0.7.0-SNAPSHOT.224ce17`, `0.7.0-RC.1` do not. Goreleaser's snapshot `{{ .Version }}` is the failing form. | verified |
+| Mirror hostname | Short address `cloudstack/cloudstack` resolves at `registry.opentofu.org`, so a `registry.terraform.io` mirror include never matches and the error misleadingly reads "no available releases match". Full address is required. | verified |
+| Acceptance | No production CloudStack was touched. Simulator-only, on dedicated local infrastructure with teardown. | verified |
+| Hosting (P1) | Not attempted; P0 filesystem mirror is the current target. | open |
 
 ## Preliminary review (not a completed gate)
-The upstream README describes GoReleaser and separate source and release repositories. Never reuse its upstream release target. HashiCorp and OpenTofu document opt-in provider mirrors and lockfile workflows. ASF release policy separates official release governance from redistribution; inspect rights and marks for the precise integration. These findings do not establish that actual input artifacts, licensing, capabilities or authorization are available.
+
+Upstream uses GoReleaser with separate source and release repositories; the release
+repository is ASF-governed and is never a publisher target. Terraform and OpenTofu
+both document opt-in provider mirrors and lockfile workflows, and both were
+exercised above for OpenTofu.
+
+These findings establish what is present. They do not establish redistribution
+rights for third-party unmerged contributions, nor a trusted signature, and both
+remain publication blockers under `policies/default.json`.
 
 ## First deliverables
-- Evidence ledger populated above; explicitly identify unmet blockers.
-- ADR: compare viable implementation languages for portable CLI, schema validation, archive safety and signing integrations; choose one. Set up pinned toolchain/deps, lint/test and offline CI.
-- RCO mapping report (input fields available/missing, sample redacted manifest); if unavailable, implement generic only and leave RCO acceptance pending.
-- Publisher configuration and release destination allowlist, with no secrets committed.
 
-See [reference shortlist](REFERENCES.md). Recheck current official docs and actual pinned repository revision.
+- Evidence ledger populated above: done, with two explicit blockers carried into
+  the candidate manifest.
+- ADR on implementation language: **still open.** No implementation exists, so no
+  language has been chosen; the manifest was authored as data and validated by a
+  standard-library-only checker.
+- RCO mapping: blocked, because RCO produces no optimizer output yet (see above).
+- Publisher configuration and release destination allowlist: not yet written;
+  `examples/publisher.example.json` keeps `publication_enabled: false`.
+
+See [reference shortlist](REFERENCES.md) and
+[shadow candidate definition](SHADOW-CANDIDATE.md).
