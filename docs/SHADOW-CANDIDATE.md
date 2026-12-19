@@ -62,6 +62,12 @@ description repeats it.
 The word "shadow" exists to prevent the opposite reading: a candidate shadows a
 release, it does not precede or replace one.
 
+`docs/PUBLICATION.md` requires "no official release candidates". This document is
+consistent with that rule: the prohibition is on presenting a candidate as an
+officially sanctioned release candidate of the upstream project. A shadow
+candidate is explicitly unofficial, is never labelled or tagged as an upstream
+release candidate, and carries the disclaimer in every artifact it ships.
+
 ## Deterministic identity
 
 A candidate is identified by content, not by a build timestamp or a branch name.
